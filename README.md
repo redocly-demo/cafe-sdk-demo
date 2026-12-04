@@ -28,6 +28,10 @@ cd demo
 npm start
 ```
 
+The app does not install the SDK from npm.
+It imports the SDK from the `sdk` folder of this repository.
+The `git pull` command gets the released SDK into your clone.
+
 The `npm start` command first builds the SDK in the `sdk` folder, because Redocly releases source code and not a build.
 Then it starts the app, which does the following:
 
