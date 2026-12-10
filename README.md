@@ -7,7 +7,7 @@ A template repository to try SDK releases from Redocly with the Redocly Cafe API
 - `cafe.yaml`: the API description of the Redocly Cafe API.
 - `sdk`: the folder that Redocly releases the SDK into.
   It has no SDK until the first release.
-- `demo`: a small app that calls the Cafe API through the SDK.
+- `demo`: a small app that installs the published SDK package and calls the Cafe API through it.
 
 ## Use the template
 
@@ -28,11 +28,13 @@ cd demo
 npm start
 ```
 
-The app does not install the SDK from npm.
-It imports the SDK from the `sdk` folder of this repository.
+The app uses the published SDK package, not the source code in the `sdk` folder.
+Your publish workflow must publish the package to the internal Redocly registry, `http://dev-verdaccio.redocly.host:8000/`, before you run the app.
 The `git pull` command gets the released SDK into your clone.
 
-The `npm start` command first builds the SDK in the `sdk` folder, because Redocly releases source code and not a build.
+The `npm start` command first reads the package name and the version from the `sdk` folder.
+Then it installs that package from the internal registry.
+The registry requires no credentials to install a package.
 Then it starts the app, which does the following:
 
 1. It calls three public operations of the Cafe API through the SDK: `listMenuItems`, `getMenuItemPhoto`, and `getAuthorizationServerMetadata`.

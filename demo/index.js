@@ -1,36 +1,36 @@
-// This app calls the Cafe API through the SDK in the sdk folder.
+// This app calls the Cafe API through the published SDK package.
 // Then it prints the number of calls for each operation.
-// The "npm start" command builds the SDK before it starts this app.
+// The "npm start" command installs the package from the internal Redocly registry before it starts this app.
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const demoFolder = dirname(fileURLToPath(import.meta.url));
-const sdkFolder = join(demoFolder, '..', 'sdk');
-const sdkPackageFile = join(sdkFolder, 'package.json');
+const releasedPackageFile = join(demoFolder, '..', 'sdk', 'package.json');
 
-if (!existsSync(sdkPackageFile)) {
+if (!existsSync(releasedPackageFile)) {
   console.error('The sdk folder has no SDK.');
   console.error('Release the SDK in Redocly. Then run "git pull" and "npm start".');
   process.exit(1);
 }
 
-const sdkPackage = JSON.parse(readFileSync(sdkPackageFile, 'utf8'));
-const sdkMainFile = join(sdkFolder, sdkPackage.main);
+const releasedPackage = JSON.parse(readFileSync(releasedPackageFile, 'utf8'));
+const installedPackageFile = join(demoFolder, 'node_modules', releasedPackage.name, 'package.json');
 
-if (!existsSync(sdkMainFile)) {
-  console.error('The SDK is not built. Start the app with "npm start".');
+if (!existsSync(installedPackageFile)) {
+  console.error('The SDK package is not installed. Start the app with "npm start".');
   process.exit(1);
 }
 
-// Each release changes package.json of the SDK. A build that is older than that file is a build of an earlier release.
-if (statSync(sdkPackageFile).mtimeMs > statSync(sdkMainFile).mtimeMs) {
-  console.error('The SDK changed after the last build. Start the app with "npm start".');
+const sdkPackage = JSON.parse(readFileSync(installedPackageFile, 'utf8'));
+
+if (sdkPackage.version !== releasedPackage.version) {
+  console.error('The installed SDK package is not the latest release. Start the app with "npm start".');
   process.exit(1);
 }
 
-const sdk = await import(pathToFileURL(sdkMainFile).href);
+const sdk = await import(sdkPackage.name);
 
 console.log(`Calling the Cafe API with ${sdkPackage.name} ${sdkPackage.version}...`);
 

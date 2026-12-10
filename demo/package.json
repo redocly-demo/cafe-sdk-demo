@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node build-sdk.js && node index.js"
+    "start": "node install-sdk.js && node index.js"
   }
 }
